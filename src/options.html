@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Carcassonne Lab settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Carcassonne Lab</h1>
+      <p>Choose where replay reviews should open.</p>
+      <fieldset>
+        <legend>Review page</legend>
+        <label><input type="radio" name="reviewOpenMode" value="new-tab" /> Open in new tab</label>
+        <label><input type="radio" name="reviewOpenMode" value="current" /> Open in current tab</label>
+      </fieldset>
+      <p id="saved" role="status" aria-live="polite"></p>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

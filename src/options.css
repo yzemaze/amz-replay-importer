@@ -1,0 +1,7 @@
+:root { color-scheme: light dark; }
+body { margin: 0; padding: 2rem; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 34rem; margin: auto; }
+h1 { font-size: 1.5rem; }
+fieldset { border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 6px; padding: 1rem; }
+label { display: block; margin: 0.75rem 0; cursor: pointer; }
+#saved { min-height: 1.5em; color: #317a44; }
