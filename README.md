@@ -2,10 +2,6 @@
 
 Import completed Carcassonne games from [Board Game Arena](https://boardgamearena.com/) on [AlphaMeeple Zero](https://alphameeplezero.com/bga) with less clicks. The extension adds an **Open on AMZ** button to BGA's game history and finished-game pages, then passes the replay archive to the signed-in import page.
 
-<img src="docs/screenshots/game-list.png" alt="Review buttons in BGA game history" width="850">
-
-<img src="docs/screenshots/game-single.png" alt="Review button on a finished game" width="850">
-
 ## 📦 Setup
 
 Install the extension for your browser:
