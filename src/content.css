@@ -1,4 +1,4 @@
-[data-carcassonne-lab] {
+[data-amz-replay-importer] {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -7,7 +7,7 @@
   max-width: 100%;
   vertical-align: middle;
 }
-[data-carcassonne-lab] .carcassonne-lab-review:not(.bgabutton) {
+[data-amz-replay-importer] .amz-replay-importer-button:not(.bgabutton) {
   appearance: none;
   border: 1px solid #b18d43;
   border-radius: 5px;
@@ -21,10 +21,10 @@
   white-space: normal;
   cursor: pointer;
 }
-[data-carcassonne-lab].carcassonne-lab-native {
+[data-amz-replay-importer].amz-replay-importer-native {
   margin: 0 5px 10px 0;
 }
-[data-carcassonne-lab] .carcassonne-lab-review.bgabutton {
+[data-amz-replay-importer] .amz-replay-importer-button.bgabutton {
   appearance: none;
   display: inline-block;
   border: 0;
@@ -34,40 +34,40 @@
   font-family: inherit;
   line-height: inherit;
 }
-[data-carcassonne-lab] .carcassonne-lab-review.bgabutton::after {
+[data-amz-replay-importer] .amz-replay-importer-button.bgabutton::after {
   border-color: #b18d43;
 }
-[data-carcassonne-lab] .carcassonne-lab-review:hover:not(:disabled) {
+[data-amz-replay-importer] .amz-replay-importer-button:hover:not(:disabled) {
   background: #edcb83;
 }
-[data-carcassonne-lab] .carcassonne-lab-review:active:not(:disabled) {
+[data-amz-replay-importer] .amz-replay-importer-button:active:not(:disabled) {
   background: #d9ae56;
 }
-[data-carcassonne-lab] .carcassonne-lab-review:focus-visible {
+[data-amz-replay-importer] .amz-replay-importer-button:focus-visible {
   outline: 3px solid #bb7800;
   outline-offset: 2px;
 }
-[data-carcassonne-lab] .carcassonne-lab-review:disabled {
+[data-amz-replay-importer] .amz-replay-importer-button:disabled {
   opacity: 0.65;
   cursor: wait;
 }
-[data-carcassonne-lab] .carcassonne-lab-status {
+[data-amz-replay-importer] .amz-replay-importer-status {
   font:
     13px/1.4 system-ui,
     sans-serif;
   overflow-wrap: anywhere;
   max-width: 28rem;
 }
-[data-carcassonne-lab-column] {
+[data-amz-replay-importer-column] {
   text-align: right;
   vertical-align: middle;
 }
-[data-carcassonne-lab].carcassonne-lab-list-control {
+[data-amz-replay-importer].amz-replay-importer-list-control {
   float: right;
   margin-left: auto;
   justify-content: flex-end;
 }
-[data-carcassonne-lab].carcassonne-lab-player-control {
+[data-amz-replay-importer].amz-replay-importer-player-control {
   display: flex;
   float: none;
   clear: both;
@@ -76,7 +76,7 @@
   justify-content: flex-start;
   text-align: left;
 }
-[data-carcassonne-lab].carcassonne-lab-replay-control {
+[data-amz-replay-importer].amz-replay-importer-replay-control {
   justify-content: flex-end;
   text-align: right;
 }

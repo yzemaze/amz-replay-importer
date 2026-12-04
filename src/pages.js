@@ -144,12 +144,12 @@ export function findTargets(document, url) {
       /^play again$/i.test((node.textContent ?? "").replace(/\s+/g, " ").trim()),
     );
     const anchor = replayPlayers ?? replay ?? playAgain ?? root.querySelector("h1, h2, #pagemaintitletext");
-    return anchor ? [{ anchor, tableId, playerList: replayPlayers, replayPage, label: "Review in Lab" }] : [];
+    return anchor ? [{ anchor, tableId, playerList: replayPlayers, replayPage, label: "Open on AMZ" }] : [];
   }
   const targets = [];
   const seen = new Set();
   for (const anchor of root.querySelectorAll("a[href]")) {
-    if (anchor.closest("[data-carcassonne-lab], #expected_table_banners"))
+    if (anchor.closest("[data-amz-replay-importer], #expected_table_banners"))
       continue;
     const tableId = tableIdFromLink(anchor, url);
     if (!tableId) continue;
@@ -171,7 +171,7 @@ export function findTargets(document, url) {
         : null,
       playerList: url.pathname === "/player" ? playerList(row, url) : null,
       tableId,
-      label: "Review in Lab",
+      label: "Open on AMZ",
     });
   }
   return targets;

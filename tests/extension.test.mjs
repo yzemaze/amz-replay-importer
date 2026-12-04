@@ -4,7 +4,8 @@ import { parseHTML } from "linkedom";
 import { build } from "esbuild";
 import { runInNewContext } from "node:vm";
 import { findTargets, pageKind } from "../src/pages.js";
-import { fetchReplay, replayUrl } from "../src/replay.js";
+import { fetchReplay } from "../src/replay.js";
+import { importUrl } from "../src/import-protocol.js";
 
 const base = "https://boardgamearena.com";
 const logs = [
@@ -107,8 +108,8 @@ test("game list adds one target per table, including duplicate replay links", ()
   assert.deepEqual(
     targets.map(({ tableId, label }) => [tableId, label]),
     [
-      ["101", "Review in Lab"],
-      ["102", "Review in Lab"],
+      ["101", "Open on AMZ"],
+      ["102", "Open on AMZ"],
     ],
   );
   assert.deepEqual(
@@ -142,7 +143,7 @@ test("single table anchors next to BGA's actual replay control and ignores other
   assert.deepEqual(findTargets(document, url), []);
 });
 
-test("tableview places Review in Lab after the Svelte Play again button", () => {
+test("tableview places the AlphaMeeple import after the Svelte Play again button", () => {
   const { document } = parseHTML(
     '<html><head><title>Carcassonne - players</title><meta property="og:title" content="Carcassonne - players"></head><body><main id="main-content"><button><span>Play again</span></button></main></body></html>',
   );
@@ -176,7 +177,7 @@ test("replay page uses its heading when there is no replay link", () => {
     new URL("/gamereview?table=101", base),
   );
   assert.equal(target.anchor.tagName, "H1");
-  assert.equal(target.label, "Review in Lab");
+  assert.equal(target.label, "Open on AMZ");
 });
 
 test("rejects external table links and malformed IDs", () => {
@@ -191,130 +192,6 @@ test("rejects external table links and malformed IDs", () => {
   );
 });
 
-test("encodes moves, player names and final player colors into Lab protocol v0", () => {
-  assert.equal(
-    replayUrl(logs),
-    "https://www.carcassonnelab.com/#/0/0/CD4/212323H0?players=Pepe,Paco%20%26%20co&colors=red,blue",
-  );
-  assert.throws(() => replayUrl([]), /No Carcassonne moves/);
-  assert.throws(
-    () =>
-      replayUrl([
-        {
-          data: [
-            {
-              type: "playTile",
-              args: { piece: "tile", player_id: "1", type: "25" },
-            },
-          ],
-        },
-      ]),
-    /unsupported/,
-  );
-});
-
-test("identifies placements by event type without requiring a piece label", () => {
-  for (const piece of [undefined, "a tile", "una loseta"]) {
-    const packets = logs[0].data.map((event, index) => {
-      const copy = structuredClone(event);
-      if (copy.type === "playTile" || copy.type === "playPartisan") {
-        if (piece === undefined) delete copy.args.piece;
-        else copy.args.piece = piece;
-      }
-      return {
-        channel: "/table/t911713841",
-        table_id: 911713841,
-        packet_id: String(index + 2),
-        packet_type: "resend",
-        data: [copy],
-      };
-    });
-    packets.unshift({
-      channel: "/player/p10",
-      table_id: 911713841,
-      packet_id: "1",
-      packet_type: "resend",
-      data: [{ type: "pickTile", args: { type: "16" } }],
-    });
-    assert.equal(
-      replayUrl(packets),
-      "https://www.carcassonnelab.com/#/0/0/CD4/212323H0?players=Pepe,Paco%20%26%20co&colors=red,blue",
-    );
-  }
-});
-
-test("keeps meeples visible when the archive has no player colors", () => {
-  const withoutResults = [{ data: logs[0].data.slice(0, 3) }];
-  assert.equal(
-    replayUrl(withoutResults),
-    "https://www.carcassonnelab.com/#/0/0/CD4/212323H0?players=Pepe,Paco%20%26%20co&colors=red,blue",
-  );
-});
-
-test("uses archive player colors by ID in move order, even without final results", () => {
-  const withoutResults = [{ data: logs[0].data.slice(0, 3) }];
-  const players = [
-    { id: 20, name: "Paco & co", color: "#FFA500" },
-    { id: "10", name: "Pepe", color: "008000" },
-  ];
-  assert.equal(
-    replayUrl(withoutResults, undefined, players),
-    "https://www.carcassonnelab.com/#/0/0/CD4/212323H0?players=Pepe,Paco%20%26%20co&colors=green,yellow",
-  );
-});
-
-test("archive colors take precedence while missing colors retain known results", () => {
-  for (const color of [undefined, "", "abcdef"]) {
-    const players = [{ id: 20, color }, { id: 10, color: "#000000" }];
-    assert.equal(
-      new URL(replayUrl(logs, undefined, players)).hash.split("colors=")[1],
-      "black,blue",
-    );
-  }
-});
-
-test("reserves archive colors before assigning deterministic fallbacks", () => {
-  const withoutResults = [{ data: logs[0].data.slice(0, 3) }];
-  assert.equal(
-    replayUrl(withoutResults, undefined, [{ id: "20", color: "FF0000" }]),
-    "https://www.carcassonnelab.com/#/0/0/CD4/212323H0?players=Pepe,Paco%20%26%20co&colors=blue,red",
-  );
-});
-
-test("assigns missing or unrecognized colors without reusing a known player color", () => {
-  for (const missingColor of [undefined, "", "abcdef"]) {
-    const partialColors = structuredClone(logs);
-    partialColors[0].data.at(-1).args.args.result = [
-      { player: 10, color: missingColor },
-      { player: 20, color: "#FF0000" },
-    ];
-    assert.equal(
-      replayUrl(partialColors),
-      "https://www.carcassonnelab.com/#/0/0/CD4/212323H0?players=Pepe,Paco%20%26%20co&colors=blue,red",
-    );
-  }
-});
-
-test("still rejects invalid placements when the piece label is absent", () => {
-  const args = {
-    player_id: "10", type: "16", x: "1", y: "0", ori: "2",
-  };
-  for (const invalid of [
-    { type: "25" },
-    { x: "invalid" },
-    { ori: "0" },
-  ]) {
-    assert.throws(
-      () => replayUrl([{ data: [{ type: "playTile", args: { ...args, ...invalid } }] }]),
-      /unsupported tile or move data/,
-    );
-  }
-  assert.throws(
-    () => replayUrl([{ data: [{ type: "playTile", args: { ...args, player_id: null } }] }]),
-    /missing player data/,
-  );
-});
-
 test("loads archives on demand, retries missing archive, keeps authentication on BGA", async () => {
   const { document } = fixture(
     "<script>var config = {requestToken: 'test-token'};</script>",
@@ -326,6 +203,7 @@ test("loads archives on demand, retries missing archive, keeps authentication on
     { status: 1, data: { logs, players: [
       { id: 20, color: "ffa500" }, { id: "10", color: "008000" },
     ] } },
+    { status: 1, data: { id: 101, name: "Carcassonne" } },
   ];
   const url = await fetchReplay("101", {
     document,
@@ -340,9 +218,25 @@ test("loads archives on demand, retries missing archive, keeps authentication on
     "/archive/archive/logs.html?table=101&translated=true",
     "/gamereview/gamereview/requestTableArchive.html?table=101",
     "/archive/archive/logs.html?table=101&translated=true",
+    "/table/table/tableinfos.html?id=101",
   ]);
-  assert.equal(url, "https://www.carcassonnelab.com/#/0/0/CD4/212323H0?players=Pepe,Paco%20%26%20co&colors=green,yellow");
-  assert.ok(!url.includes("test-token"));
+  assert.deepEqual(url, {
+    tableId: "101",
+    data: {
+      table: 101,
+      info: { id: 101, name: "Carcassonne" },
+      log: {
+        status: 1,
+        data: {
+          logs,
+          players: [
+            { id: 20, color: "ffa500" },
+            { id: "10", color: "008000" },
+          ],
+        },
+      },
+    },
+  });
 });
 
 test("reports inaccessible archives and expired sessions", async () => {
@@ -387,39 +281,120 @@ test("content script adds dynamic rows once and handles blocked popups without b
   });
   const { document, window } = fixture(`<div>${tableLink(101)}</div>`);
   let requests = 0;
+  const stored = {};
   window.open = () => null;
-  window.fetch = async () => {
+  window.fetch = async (path) => {
     requests++;
-    return { ok: true, json: async () => ({ status: 1, data: { logs } }) };
+    return {
+      ok: true,
+      json: async () => path.startsWith("/table/table/tableinfos.html")
+        ? { status: 1, data: { id: 101, name: "Carcassonne" } }
+        : { status: 1, data: { logs } },
+    };
   };
   const location = { href: `${base}/gamestats?game_id=1` };
   runInNewContext(compiled.outputFiles[0].text, {
     window,
     document,
     location,
+    browser: { storage: { local: { get: async () => ({}), set: async (values) => Object.assign(stored, values) } } },
+    crypto: { randomUUID: () => "00000000-0000-4000-8000-000000000101" },
+    Date: { now: () => 123 },
     URL,
     AbortSignal,
     MutationObserver: window.MutationObserver,
     setTimeout,
   });
   assert.equal(requests, 0);
-  assert.equal(document.querySelectorAll("[data-carcassonne-lab]").length, 1);
+  assert.equal(document.querySelectorAll("[data-amz-replay-importer]").length, 1);
   document
     .querySelector("main")
     .insertAdjacentHTML("beforeend", `<div>${tableLink(102)}</div>`);
   await new Promise((resolve) => setTimeout(resolve, 200));
-  assert.equal(document.querySelectorAll("[data-carcassonne-lab]").length, 2);
+  assert.equal(document.querySelectorAll("[data-amz-replay-importer]").length, 2);
   document.querySelector("button").click();
   await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.equal(requests, 1);
+  assert.equal(requests, 2);
   assert.equal(
-    document.querySelector(".carcassonne-lab-status a").getAttribute("href"),
-    replayUrl(logs),
+    document.querySelector(".amz-replay-importer-status a").getAttribute("href"),
+    importUrl("00000000-0000-4000-8000-000000000101"),
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(stored["pendingBgaReplay:00000000-0000-4000-8000-000000000101"])),
+    {
+      tableId: "101",
+      data: {
+        table: 101,
+        info: { id: 101, name: "Carcassonne" },
+        log: { status: 1, data: { logs } },
+      },
+      createdAt: 123,
+    },
   );
   location.href = `${base}/gamestats?game_id=2`;
   window.dispatchEvent(new window.Event("popstate"));
   await new Promise((resolve) => setTimeout(resolve, 200));
-  assert.equal(document.querySelectorAll("[data-carcassonne-lab]").length, 0);
+  assert.equal(document.querySelectorAll("[data-amz-replay-importer]").length, 0);
+});
+
+test("keeps its button position when another extension adds a sibling control", async () => {
+  const compiled = await build({
+    entryPoints: [new URL("../src/content.js", import.meta.url).pathname],
+    bundle: true,
+    format: "iife",
+    write: false,
+  });
+  const { document, window } = fixture(`<div>${tableLink(101)}</div>`);
+  runInNewContext(compiled.outputFiles[0].text, {
+    window,
+    document,
+    location: { href: `${base}/gamestats?game_id=1` },
+    URL,
+    AbortSignal,
+    MutationObserver: window.MutationObserver,
+    setTimeout,
+  });
+  const anchor = document.querySelector("a");
+  const ownControl = document.querySelector("[data-amz-replay-importer]");
+  const otherControl = document.createElement("span");
+  otherControl.className = "carcassonne-lab-reviewer-control";
+  anchor.after(otherControl);
+  const initialNextSibling = ownControl.nextElementSibling;
+
+  await new Promise((resolve) => setTimeout(resolve, 400));
+
+  assert.equal(ownControl.parentElement, anchor.parentElement);
+  assert.equal(ownControl.previousElementSibling, otherControl);
+  assert.equal(ownControl.nextElementSibling, initialNextSibling);
+});
+
+test("keeps its table column position when another extension appends a column", async () => {
+  const compiled = await build({
+    entryPoints: [new URL("../src/content.js", import.meta.url).pathname],
+    bundle: true,
+    format: "iife",
+    write: false,
+  });
+  const { document, window } = fixture(`<table><tbody><tr data-game-id="1"><td>${tableLink(101)}</td></tr></tbody></table>`);
+  runInNewContext(compiled.outputFiles[0].text, {
+    window,
+    document,
+    location: { href: `${base}/gamestats?player=84486751&game_id=1` },
+    URL,
+    AbortSignal,
+    MutationObserver: window.MutationObserver,
+    setTimeout,
+  });
+  const row = document.querySelector("tr");
+  const ownColumn = row.querySelector("[data-amz-replay-importer-column]");
+  const otherColumn = document.createElement("td");
+  otherColumn.className = "carcassonne-lab-reviewer-column";
+  row.append(otherColumn);
+
+  await new Promise((resolve) => setTimeout(resolve, 400));
+
+  assert.equal(ownColumn.parentElement, row);
+  assert.equal(ownColumn.nextElementSibling, otherColumn);
 });
 
 test("content script navigates Firefox's restricted popup without accessing opener or document", async () => {
@@ -431,6 +406,7 @@ test("content script navigates Firefox's restricted popup without accessing open
   });
   const { document, window } = fixture(`<div>${tableLink(101)}</div>`);
   let destination = "";
+  const stored = {};
   const popup = {
     closed: false,
     close() {},
@@ -445,14 +421,19 @@ test("content script navigates Firefox's restricted popup without accessing open
     },
   };
   window.open = () => popup;
-  window.fetch = async () => ({
+  window.fetch = async (path) => ({
     ok: true,
-    json: async () => ({ status: 1, data: { logs } }),
+    json: async () => path.startsWith("/table/table/tableinfos.html")
+      ? { status: 1, data: { id: 101, name: "Carcassonne" } }
+      : { status: 1, data: { logs } },
   });
   runInNewContext(compiled.outputFiles[0].text, {
     window,
     document,
     location: { href: `${base}/gamestats?game_id=1` },
+    browser: { storage: { local: { get: async () => ({}), set: async (values) => Object.assign(stored, values) } } },
+    crypto: { randomUUID: () => "00000000-0000-4000-8000-000000000101" },
+    Date: { now: () => 123 },
     URL,
     AbortSignal,
     MutationObserver: window.MutationObserver,
@@ -460,11 +441,92 @@ test("content script navigates Firefox's restricted popup without accessing open
   });
   document.querySelector("button").click();
   await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.equal(destination, replayUrl(logs));
+  assert.equal(destination, importUrl("00000000-0000-4000-8000-000000000101"));
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(stored["pendingBgaReplay:00000000-0000-4000-8000-000000000101"])),
+    {
+      tableId: "101",
+      data: {
+        table: 101,
+        info: { id: 101, name: "Carcassonne" },
+        log: { status: 1, data: { logs } },
+      },
+      createdAt: 123,
+    },
+  );
   assert.equal(
-    document.querySelector(".carcassonne-lab-status").textContent,
+    document.querySelector(".amz-replay-importer-status").textContent,
     "",
   );
+});
+
+test("import page supplies stored replay JSON to its file picker", async () => {
+  const compiled = await build({
+    entryPoints: [new URL("../src/import.js", import.meta.url).pathname],
+    bundle: true,
+    format: "iife",
+    write: false,
+  });
+  const { document, window } = fixture('<input type="file" accept=".json">');
+  const input = document.querySelector('input[type="file"]');
+  Object.defineProperty(input, "files", { configurable: true, writable: true, value: null });
+  let changed = 0;
+  setTimeout(() => input.addEventListener("change", () => changed++), 50);
+  const token = "00000000-0000-4000-8000-000000000101";
+  const key = `pendingBgaReplay:${token}`;
+  const payload = {
+    tableId: "101",
+    data: {
+      table: 101,
+      info: { id: 101, name: "Carcassonne" },
+      log: { status: 1, data: { logs } },
+    },
+    createdAt: Date.now(),
+  };
+  const stored = { [key]: payload };
+  class MockFile {
+    constructor(parts, name, options) {
+      this.contents = parts.join("");
+      this.name = name;
+      this.type = options.type;
+    }
+  }
+  class MockDataTransfer {
+    constructor() {
+      this.items = { add: (file) => { this.file = file; } };
+    }
+    get files() {
+      return [this.file];
+    }
+  }
+  let cleanedUrl = "";
+  runInNewContext(compiled.outputFiles[0].text, {
+    document,
+    location: { href: `https://alphameeplezero.com/bga?extensionImport=${token}` },
+    history: { replaceState: (_state, _title, path) => { cleanedUrl = path; } },
+    browser: {
+      storage: {
+        local: {
+          get: async (name) => name === null ? { ...stored } : ({ [name]: stored[name] }),
+          remove: async (name) => { delete stored[name]; },
+        },
+      },
+    },
+    File: MockFile,
+    DataTransfer: MockDataTransfer,
+    Event: window.Event,
+    URL,
+    setTimeout,
+    clearTimeout,
+    console,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  assert.equal(input.files[0].name, "bga-replay-101.json");
+  assert.equal(input.files[0].type, "application/json");
+  assert.deepEqual(JSON.parse(input.files[0].contents), payload.data);
+  assert.equal(changed, 1);
+  assert.equal(stored[key], undefined);
+  assert.equal(cleanedUrl, "/bga");
 });
 
 test("mixed history maintains a rightmost review column through row changes and navigation", async () => {
@@ -488,15 +550,15 @@ test("mixed history maintains a rightmost review column through row changes and 
     MutationObserver: window.MutationObserver, setTimeout,
   });
   const settle = () => new Promise((resolve) => setTimeout(resolve, 200));
-  const count = () => document.querySelectorAll("[data-carcassonne-lab]").length;
+  const count = () => document.querySelectorAll("[data-amz-replay-importer]").length;
   const checkColumns = () => {
     for (const row of document.querySelectorAll("tr")) {
       assert.equal(row.children.length, 3);
-      assert.ok(row.lastElementChild.hasAttribute("data-carcassonne-lab-column"));
+      assert.ok(row.lastElementChild.hasAttribute("data-amz-replay-importer-column"));
     }
   };
   checkColumns();
-  assert.equal(document.querySelector("thead tr").lastElementChild.textContent, "Carcassonne Lab");
+  assert.equal(document.querySelector("thead tr").lastElementChild.textContent, "AlphaMeeple Zero");
   assert.equal(count(), 1);
   assert.equal(document.querySelector("#carcassonne button").closest("td"), document.querySelector("#carcassonne").lastElementChild);
   assert.equal(document.querySelector("#chess button"), null);
@@ -535,5 +597,5 @@ test("mixed history maintains a rightmost review column through row changes and 
   document.querySelector("#carcassonne").remove();
   await settle();
   assert.equal(count(), 0);
-  assert.equal(document.querySelectorAll("[data-carcassonne-lab-column]").length, 0);
+  assert.equal(document.querySelectorAll("[data-amz-replay-importer-column]").length, 0);
 });

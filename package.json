@@ -1,6 +1,6 @@
 {
-  "name": "carcassonne-lab-browser-extension",
-  "version": "0.1.0",
+  "name": "amz-replay-importer",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {

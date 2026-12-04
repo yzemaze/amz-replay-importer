@@ -1,6 +1,12 @@
-export const LAB_URL: string;
-export function replayUrl(logs: unknown, appUrl?: string): string;
+export interface ReplayArchive {
+  tableId: string;
+  data: {
+    table: number;
+    info: unknown;
+    log: { data: { logs: unknown[]; players?: unknown[]; [key: string]: unknown }; [key: string]: unknown };
+  };
+}
 export function fetchReplay(
   tableId: string,
   context: { document: Document; fetch: typeof fetch },
-): Promise<string>;
+): Promise<ReplayArchive>;

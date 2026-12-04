@@ -3,7 +3,7 @@
   "options_ui": { "page": "options.html", "open_in_tab": true },
   "browser_specific_settings": {
     "gecko": {
-      "id": "bga-review@carcassonnelab.com",
+      "id": "amz-replay-importer@yzemaze.github.io",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": ["websiteContent"]

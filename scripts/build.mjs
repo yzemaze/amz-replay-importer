@@ -21,7 +21,7 @@ async function archive(name, files) {
   const path = resolve(
     root,
     "dist",
-    `carcassonne-lab-${name}-${pkg.version}.zip`,
+    `amz-replay-importer-${name}-${pkg.version}.zip`,
   );
   await writeFile(
     path,
@@ -38,11 +38,11 @@ for (const browser of ["chrome", "firefox"]) {
   );
   const manifest = {
     manifest_version: 3,
-    name: "Carcassonne Lab — BGA Review",
+    name: "AMZ replay importer",
     version: pkg.version,
     description:
-      "Open completed Board Game Arena Carcassonne games in Carcassonne Lab.",
-    homepage_url: "https://www.carcassonnelab.com/",
+      "Import completed Board Game Arena Carcassonne games into AlphaMeeple Zero.",
+    homepage_url: "https://alphameeplezero.com/bga",
     icons,
     content_scripts: [
       {
@@ -56,12 +56,25 @@ for (const browser of ["chrome", "firefox"]) {
         all_frames: true,
         run_at: "document_idle",
       },
+      {
+        matches: ["https://alphameeplezero.com/bga*"],
+        js: ["import.js"],
+        run_at: "document_idle",
+      },
     ],
     ...overrides,
   };
   await build({
     entryPoints: [resolve(root, "src/content.js")],
     outfile: resolve(output, "content.js"),
+    bundle: true,
+    format: "iife",
+    target: ["chrome102", "firefox140"],
+    legalComments: "inline",
+  });
+  await build({
+    entryPoints: [resolve(root, "src/import.js")],
+    outfile: resolve(output, "import.js"),
     bundle: true,
     format: "iife",
     target: ["chrome102", "firefox140"],
@@ -86,7 +99,7 @@ for (const browser of ["chrome", "firefox"]) {
   // directory or stale files left in an unpacked development build.
   const files = {};
   for (const name of [
-    "manifest.json", "content.js", "content.css", "options.html", "options.js", "options.css", ...Object.values(icons),
+    "manifest.json", "content.js", "content.css", "import.js", "options.html", "options.js", "options.css", ...Object.values(icons),
   ]) {
     files[name] = await readFile(resolve(output, name));
   }
