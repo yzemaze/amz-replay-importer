@@ -7,19 +7,21 @@
   max-width: 100%;
   vertical-align: middle;
 }
-[data-amz-replay-importer] .amz-replay-importer-button:not(.bgabutton) {
+[data-amz-replay-importer] .amz-replay-importer-button {
   appearance: none;
-  border: 1px solid #b18d43;
+  border: 1px solid var(--bga-button-secondary-outline);
   border-radius: 5px;
-  padding: 0.45rem 0.7rem;
-  min-height: 36px;
-  background: #e5bd68;
-  color: #292419;
+  background: var(--bga-button-secondary), var(--bga-button-secondary-border);
+  color: var(--bga-button-secondary-text);
+  min-height: unset;
+  padding: 0.2rem 0.3rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-amz-replay-importer] .amz-replay-importer-button:not(.bgabutton) {
   font:
     600 13px/1.3 system-ui,
     sans-serif;
-  white-space: nowrap;
-  cursor: pointer;
 }
 [data-amz-replay-importer] .amz-replay-importer-button img {
   display: inline-block;
@@ -32,15 +34,10 @@
   margin: 0 5px 10px 0;
 }
 [data-amz-replay-importer] .amz-replay-importer-button.bgabutton {
-  appearance: none;
   display: inline-block;
-  border: 0;
   margin: 0;
-  background: #e5bd68;
-  color: #292419;
   font-family: inherit;
   line-height: inherit;
-  white-space: nowrap;
 }
 [data-amz-replay-importer] .amz-replay-importer-button.bgabutton img {
   display: inline-block;
@@ -49,13 +46,10 @@
   vertical-align: sub;
 }
 [data-amz-replay-importer] .amz-replay-importer-button.bgabutton::after {
-  border-color: #b18d43;
+  border: unset;
 }
 [data-amz-replay-importer] .amz-replay-importer-button:hover:not(:disabled) {
-  background: #edcb83;
-}
-[data-amz-replay-importer] .amz-replay-importer-button:active:not(:disabled) {
-  background: #d9ae56;
+  background: var(--bga-button-secondary-hover), var(--bga-button-secondary-border-hover);
 }
 [data-amz-replay-importer] .amz-replay-importer-button:focus-visible {
   outline: 3px solid #bb7800;
