@@ -105,13 +105,7 @@ test("game list adds one target per table, including duplicate replay links", ()
     `<div>${tableLink(101)} <a href="gamereview?table=101">Replay</a></div><div>${tableLink(102)}</div>`,
   );
   const targets = findTargets(document, new URL("/gamestats?game_id=1", base));
-  assert.deepEqual(
-    targets.map(({ tableId, label }) => [tableId, label]),
-    [
-      ["101", "Open on AMZ"],
-      ["102", "Open on AMZ"],
-    ],
-  );
+  assert.deepEqual(targets.map(({ tableId }) => tableId), ["101", "102"]);
   assert.deepEqual(
     findTargets(document, new URL("/gamestats?game_id=2", base)),
     [],
@@ -177,7 +171,7 @@ test("replay page uses its heading when there is no replay link", () => {
     new URL("/gamereview?table=101", base),
   );
   assert.equal(target.anchor.tagName, "H1");
-  assert.equal(target.label, "Open on AMZ");
+  assert.equal(target.tableId, "101");
 });
 
 test("rejects external table links and malformed IDs", () => {
@@ -297,7 +291,7 @@ test("content script adds dynamic rows once and handles blocked popups without b
     window,
     document,
     location,
-    browser: { storage: { local: { get: async () => ({}), set: async (values) => Object.assign(stored, values) } } },
+    browser: { runtime: { getURL: (path) => `moz-extension://test/${path}` }, storage: { local: { get: async () => ({}), set: async (values) => Object.assign(stored, values) } } },
     crypto: { randomUUID: () => "00000000-0000-4000-8000-000000000101" },
     Date: { now: () => 123 },
     URL,
@@ -307,6 +301,11 @@ test("content script adds dynamic rows once and handles blocked popups without b
   });
   assert.equal(requests, 0);
   assert.equal(document.querySelectorAll("[data-amz-replay-importer]").length, 1);
+  const button = document.querySelector("[data-amz-replay-importer] button");
+  assert.equal(button.textContent, "Export to ");
+  assert.equal(button.title, "Export Carcassonne game #101 to AMZ");
+  assert.equal(button.getAttribute("aria-label"), "Export to AMZ");
+  assert.equal(button.querySelector("img").getAttribute("src"), "moz-extension://test/icons/icon-32.png");
   document
     .querySelector("main")
     .insertAdjacentHTML("beforeend", `<div>${tableLink(102)}</div>`);
@@ -349,6 +348,7 @@ test("keeps its button position when another extension adds a sibling control", 
     window,
     document,
     location: { href: `${base}/gamestats?game_id=1` },
+    browser: { runtime: { getURL: (path) => `moz-extension://test/${path}` } },
     URL,
     AbortSignal,
     MutationObserver: window.MutationObserver,
@@ -380,6 +380,7 @@ test("keeps its table column position when another extension appends a column", 
     window,
     document,
     location: { href: `${base}/gamestats?player=84486751&game_id=1` },
+    browser: { runtime: { getURL: (path) => `moz-extension://test/${path}` } },
     URL,
     AbortSignal,
     MutationObserver: window.MutationObserver,
@@ -431,7 +432,7 @@ test("content script navigates Firefox's restricted popup without accessing open
     window,
     document,
     location: { href: `${base}/gamestats?game_id=1` },
-    browser: { storage: { local: { get: async () => ({}), set: async (values) => Object.assign(stored, values) } } },
+    browser: { runtime: { getURL: (path) => `moz-extension://test/${path}` }, storage: { local: { get: async () => ({}), set: async (values) => Object.assign(stored, values) } } },
     crypto: { randomUUID: () => "00000000-0000-4000-8000-000000000101" },
     Date: { now: () => 123 },
     URL,
@@ -547,6 +548,7 @@ test("mixed history maintains a rightmost review column through row changes and 
   const location = { href: `${base}/gamestats?player=84486751` };
   runInNewContext(compiled.outputFiles[0].text, {
     window, document, location, URL, AbortSignal,
+    browser: { runtime: { getURL: (path) => `moz-extension://test/${path}` } },
     MutationObserver: window.MutationObserver, setTimeout,
   });
   const settle = () => new Promise((resolve) => setTimeout(resolve, 200));

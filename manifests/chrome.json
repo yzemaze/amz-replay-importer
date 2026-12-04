@@ -1,5 +1,11 @@
 {
   "minimum_chrome_version": "102",
   "permissions": ["storage"],
-  "options_ui": { "page": "options.html", "open_in_tab": true }
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/icon-32.png"],
+      "matches": ["https://boardgamearena.com/*", "https://*.boardgamearena.com/*"]
+    }
+  ]
 }

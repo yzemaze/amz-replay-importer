@@ -1,6 +1,12 @@
 {
   "permissions": ["storage"],
   "options_ui": { "page": "options.html", "open_in_tab": true },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/icon-32.png"],
+      "matches": ["https://boardgamearena.com/*", "https://*.boardgamearena.com/*"]
+    }
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "amz-replay-importer@yzemaze.github.io",

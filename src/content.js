@@ -94,8 +94,16 @@ function createControl(target) {
     wrapper.classList.add("amz-replay-importer-native");
     button.classList.add("bgabutton", "bgabutton_gray");
   }
-  button.textContent = target.label;
-  button.title = `Import Carcassonne game #${target.tableId} to AlphaMeeple Zero`;
+  const title = `Export Carcassonne game #${target.tableId} to AMZ`;
+  button.title = title;
+  button.setAttribute("aria-label", "Export to AMZ");
+  const icon = document.createElement("img");
+  icon.src = (globalThis.browser ?? globalThis.chrome).runtime.getURL(
+    "icons/icon-32.png",
+  );
+  icon.alt = "";
+  icon.setAttribute("aria-hidden", "true");
+  button.append(document.createTextNode("Export to "), icon);
   const status = document.createElement("span");
   status.className = "amz-replay-importer-status";
   status.setAttribute("role", "status");
@@ -109,7 +117,7 @@ function createControl(target) {
     }
     busy = true;
     button.disabled = true;
-    button.textContent = "Loading…";
+    button.setAttribute("aria-busy", "true");
     status.replaceChildren();
     const mode = await reviewOpenMode();
     // Reserve the tab during the user gesture, before any asynchronous fetch.
@@ -158,7 +166,7 @@ function createControl(target) {
     } finally {
       busy = false;
       button.disabled = false;
-      button.textContent = target.label;
+      button.removeAttribute("aria-busy");
     }
   });
   return wrapper;

@@ -144,7 +144,7 @@ export function findTargets(document, url) {
       /^play again$/i.test((node.textContent ?? "").replace(/\s+/g, " ").trim()),
     );
     const anchor = replayPlayers ?? replay ?? playAgain ?? root.querySelector("h1, h2, #pagemaintitletext");
-    return anchor ? [{ anchor, tableId, playerList: replayPlayers, replayPage, label: "Open on AMZ" }] : [];
+    return anchor ? [{ anchor, tableId, playerList: replayPlayers, replayPage }] : [];
   }
   const targets = [];
   const seen = new Set();
@@ -171,7 +171,6 @@ export function findTargets(document, url) {
         : null,
       playerList: url.pathname === "/player" ? playerList(row, url) : null,
       tableId,
-      label: "Open on AMZ",
     });
   }
   return targets;
