@@ -146,6 +146,70 @@ test("tableview places the AlphaMeeple import after the Svelte Play again button
   assert.equal(target.tableId, "912234279");
 });
 
+test("tableview adds the export button after Play again in BGA's general actions bar", async () => {
+  const { document } = parseHTML(
+    '<html><head><title>End of game : PSUKlaus wins • Carcassonne • Board Game Arena</title></head><body><main id="main-content"><span id="pagemaintitletext">End of game : PSUKlaus wins<br></span><div id="generalactions"><a href="https://boardgamearena.com/lobby" class="action-button bgabutton bgabutton_blue" onclick="return false;" id="backMetasite_btn_ext" target="_parent">Return to main site</a><a href="#" class="action-button bgabutton bgabutton_blue" onclick="return false;" id="createNew_btn">Play again</a></div></main></body></html>',
+  );
+  const compiled = await build({
+    entryPoints: [new URL("../src/content.js", import.meta.url).pathname],
+    bundle: true,
+    format: "iife",
+    write: false,
+  });
+  const window = document.defaultView;
+  runInNewContext(compiled.outputFiles[0].text, {
+    window,
+    document,
+    location: { href: `${base}/tableview?table=912234279` },
+    browser: { runtime: { getURL: (path) => `moz-extension://test/${path}` } },
+    URL,
+    AbortSignal,
+    MutationObserver: window.MutationObserver,
+    setTimeout,
+  });
+  const playAgain = document.querySelector("#createNew_btn");
+  const control = document.querySelector("[data-amz-replay-importer]");
+  assert.ok(control);
+  assert.equal(control.previousElementSibling, playAgain);
+  const exportControl = control.querySelector(".amz-replay-importer-action-link");
+  assert.equal(exportControl.tagName, "A");
+  assert.equal(exportControl.getAttribute("href"), "#");
+  assert.equal(exportControl.classList.contains("amz-replay-importer-button"), false);
+  assert.equal(exportControl.getAttribute("aria-label"), "Export to AMZ");
+});
+
+test("embedded Carcassonne game frame adds export beside Play again", async () => {
+  const { document } = parseHTML(
+    '<html><head><title>Carcassonne • Board Game Arena</title></head><body><div id="page-title"><div id="maintitlebar_content"><span id="pagemaintitletext">End of game : PSUKlaus wins<br></span><div id="generalactions"><a href="#" class="action-button bgabutton bgabutton_blue" id="backMetasite_btn_ext">Return to main site</a><a href="#" class="action-button bgabutton bgabutton_blue" id="createNew_btn">Play again</a></div></div></div></body></html>',
+  );
+  const compiled = await build({
+    entryPoints: [new URL("../src/content.js", import.meta.url).pathname],
+    bundle: true,
+    format: "iife",
+    write: false,
+  });
+  const window = document.defaultView;
+  runInNewContext(compiled.outputFiles[0].text, {
+    window,
+    document,
+    location: { href: `${base}/8/carcassonne?table=958010846` },
+    browser: { runtime: { getURL: (path) => `moz-extension://test/${path}` } },
+    URL,
+    AbortSignal,
+    MutationObserver: window.MutationObserver,
+    setTimeout,
+  });
+  const playAgain = document.querySelector("#createNew_btn");
+  const control = document.querySelector("[data-amz-replay-importer]");
+  assert.ok(control);
+  assert.equal(control.previousElementSibling, playAgain);
+  const exportButton = control.querySelector(".amz-replay-importer-action-link");
+  assert.equal(exportButton.tagName, "A");
+  assert.equal(exportButton.classList.contains("action-button"), true);
+  assert.equal(exportButton.classList.contains("bgabutton"), true);
+  assert.equal(exportButton.classList.contains("bgabutton_blue"), true);
+});
+
 test("embedded table pages also use the Play again control when present", () => {
   const { document } = fixture(
     '<div id="table-module" class="tablewithgame_carcassonne"><button><span>Play again</span></button></div>',

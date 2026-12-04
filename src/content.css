@@ -33,6 +33,13 @@
 [data-amz-replay-importer].amz-replay-importer-native {
   margin: 0 5px 10px 0;
 }
+[data-amz-replay-importer].amz-replay-importer-action-control {
+  margin: unset;
+}
+[data-amz-replay-importer].amz-replay-importer-action-control .amz-replay-importer-action-link img {
+  height: 17px;
+  vertical-align: central;
+}
 [data-amz-replay-importer] .amz-replay-importer-button.bgabutton {
   display: inline-block;
   margin: 0;
@@ -48,14 +55,15 @@
 [data-amz-replay-importer] .amz-replay-importer-button.bgabutton::after {
   border: unset;
 }
-[data-amz-replay-importer] .amz-replay-importer-button:hover:not(:disabled) {
+[data-amz-replay-importer] .amz-replay-importer-button:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--bga-button-secondary-hover), var(--bga-button-secondary-border-hover);
 }
 [data-amz-replay-importer] .amz-replay-importer-button:focus-visible {
   outline: 3px solid #bb7800;
   outline-offset: 2px;
 }
-[data-amz-replay-importer] .amz-replay-importer-button:disabled {
+[data-amz-replay-importer] .amz-replay-importer-button:disabled,
+[data-amz-replay-importer] .amz-replay-importer-button[aria-disabled="true"] {
   opacity: 0.65;
   cursor: wait;
 }

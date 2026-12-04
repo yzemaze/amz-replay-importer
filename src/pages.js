@@ -1,4 +1,5 @@
 export function pageKind(url) {
+  if (/^\/\d+\/carcassonne(?:\/|$)/i.test(url.pathname)) return "single";
   if (url.pathname === "/gamestats") {
     const gameId = url.searchParams.get("game_id");
     return gameId === null || gameId === "1" ? "list" : null;
@@ -127,9 +128,10 @@ export function findTargets(document, url) {
     const tableId = url.searchParams.get("table");
     if (!/^[1-9]\d*$/.test(tableId ?? "")) return [];
     const module = root.querySelector("#table-module") ?? root;
-    const tableviewCarcassonne = url.pathname === "/tableview" &&
+    const carcassonneGameFrame = /^\/\d+\/carcassonne(?:\/|$)/i.test(url.pathname);
+    const tableviewCarcassonne = (url.pathname === "/tableview" || carcassonneGameFrame) &&
       /\bcarcassonne\b/i.test(
-        `${document.title} ${document.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? ""}`,
+        `${url.pathname} ${document.title} ${document.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? ""}`,
       );
     if (!gameIdentity(module, url) && !tableviewCarcassonne) return [];
     const replayPage = url.pathname === "/gamereview";
@@ -140,10 +142,18 @@ export function findTargets(document, url) {
       [...root.querySelectorAll("a[href*='gamereview']")].find(
         (a) => tableIdFromLink(a, url) === tableId,
       );
-    const playAgain = [...root.querySelectorAll("button, a, [role='button'], .cursor-pointer")].find((node) =>
+    const playAgain =
+      (url.pathname === "/tableview" || carcassonneGameFrame
+        ? root.querySelector("#generalactions #createNew_btn")
+        : null) ??
+      [...root.querySelectorAll("button, a, [role='button'], .cursor-pointer")].find((node) =>
       /^play again$/i.test((node.textContent ?? "").replace(/\s+/g, " ").trim()),
-    );
-    const anchor = replayPlayers ?? replay ?? playAgain ?? root.querySelector("h1, h2, #pagemaintitletext");
+      );
+    const anchor = replayPlayers ??
+      (url.pathname === "/tableview" || carcassonneGameFrame
+        ? playAgain ?? replay
+        : replay ?? playAgain) ??
+      root.querySelector("h1, h2, #pagemaintitletext");
     return anchor ? [{ anchor, tableId, playerList: replayPlayers, replayPage }] : [];
   }
   const targets = [];

@@ -1,6 +1,6 @@
 # AMZ replay importer
 
-Import completed Carcassonne games from [Board Game Arena](https://boardgamearena.com/) on [AlphaMeeple Zero](https://alphameeplezero.com/bga) with less clicks. The extension adds an **Open on AMZ** button to BGA's game history and finished-game pages, then passes the replay archive to the signed-in import page.
+Import completed Carcassonne games from [Board Game Arena](https://boardgamearena.com/) on [AlphaMeeple Zero](https://alphameeplezero.com/bga) with less clicks. The extension adds an **Export to AMZ** button to BGA's game history and finished-game pages, then passes the replay archive to the signed-in import page.
 
 ## 📦 Setup
 
@@ -10,7 +10,7 @@ Install the extension for your browser:
 
 The Chrome link also covers Edge, Brave, Opera, Vivaldi, and other Chromium browsers.
 
-After installing, sign in to BGA and AlphaMeeple Zero, then refresh any BGA tabs that were already open. Open a completed Carcassonne game and select **Open on AMZ**. The importer opens in a new tab by default; this can be changed in the extension's options.
+After installing, sign in to BGA and AlphaMeeple Zero, then refresh any BGA tabs that were already open. Open a completed Carcassonne game and select **Export to AMZ**. The importer opens in a new tab by default; this can be changed in the extension's options.
 
 The extension only requests a replay after you click a button. It uses your existing BGA session to load the replay and does not send your BGA credentials to AlphaMeeple Zero. See [PRIVACY.md](PRIVACY.md) for details.
 

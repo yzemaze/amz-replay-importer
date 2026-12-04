@@ -87,10 +87,20 @@ function placeControl(wrapper, target) {
 function createControl(target) {
   const wrapper = document.createElement("span");
   wrapper.dataset.amzReplayImporter = target.tableId;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "amz-replay-importer-button";
-  if (target.anchor.classList.contains("bgabutton")) {
+  const actionLink = target.anchor.classList.contains("action-button");
+  const button = document.createElement(actionLink ? "a" : "button");
+  if (actionLink) {
+    button.href = "#";
+    button.setAttribute("role", "button");
+    wrapper.classList.add("amz-replay-importer-action-control");
+    button.className = "action-button bgabutton bgabutton_blue amz-replay-importer-action-link";
+  } else {
+    button.type = "button";
+    button.className = "amz-replay-importer-button";
+  }
+  if (actionLink) {
+    wrapper.classList.add("amz-replay-importer-native");
+  } else if (target.anchor.classList.contains("bgabutton")) {
     wrapper.classList.add("amz-replay-importer-native");
     button.classList.add("bgabutton", "bgabutton_gray");
   }
@@ -104,6 +114,12 @@ function createControl(target) {
   icon.alt = "";
   icon.setAttribute("aria-hidden", "true");
   button.append(document.createTextNode("Export to "), icon);
+  button.addEventListener("keydown", (event) => {
+    if (actionLink && event.key === " ") {
+      event.preventDefault();
+      button.click();
+    }
+  });
   const status = document.createElement("span");
   status.className = "amz-replay-importer-status";
   status.setAttribute("role", "status");
@@ -116,7 +132,8 @@ function createControl(target) {
       return;
     }
     busy = true;
-    button.disabled = true;
+    if (actionLink) button.setAttribute("aria-disabled", "true");
+    else button.disabled = true;
     button.setAttribute("aria-busy", "true");
     status.replaceChildren();
     const mode = await reviewOpenMode();
@@ -165,7 +182,8 @@ function createControl(target) {
           : "Could not load this replay. Try again.";
     } finally {
       busy = false;
-      button.disabled = false;
+      if (actionLink) button.removeAttribute("aria-disabled");
+      else button.disabled = false;
       button.removeAttribute("aria-busy");
     }
   });
