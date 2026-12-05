@@ -28,7 +28,8 @@
   width: 20px;
   height: 20px;
   object-fit: contain;
-  vertical-align: central;
+  vertical-align: middle;
+	vertical-align: central;
 }
 [data-amz-replay-importer].amz-replay-importer-native {
   margin: 0 5px 10px 0;
@@ -38,7 +39,8 @@
 }
 [data-amz-replay-importer].amz-replay-importer-action-control .amz-replay-importer-action-link img {
   height: 17px;
-  vertical-align: central;
+  vertical-align: middle;
+	vertical-align: central;
 }
 [data-amz-replay-importer] .amz-replay-importer-button.bgabutton {
   display: inline-block;
