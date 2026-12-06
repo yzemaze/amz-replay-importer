@@ -6,7 +6,7 @@ Import completed Carcassonne games from [Board Game Arena](https://boardgamearen
 
 Install the extension for your browser:
 
-[<img alt="Get AMZ replay importer for Firefox" src="https://user-images.githubusercontent.com/585534/107280546-7b9b2a00-6a26-11eb-8f9f-f95932f4bfec.png">](https://addons.mozilla.org/en-US/firefox/addon/amz-replay-importer/) [<img alt="Get AMZ replay importer for Chrome" src="https://user-images.githubusercontent.com/585534/107280622-91a8ea80-6a26-11eb-8d07-77c548b28665.png">](https://chromewebstore.google.com/detail/amz-replay-importer)
+[<img alt="Get AMZ replay importer for Firefox" src="https://user-images.githubusercontent.com/585534/107280546-7b9b2a00-6a26-11eb-8f9f-f95932f4bfec.png">](https://addons.mozilla.org/en-US/firefox/addon/amz-replay-importer/) [<img alt="Get AMZ replay importer for Chrome" src="https://user-images.githubusercontent.com/585534/107280622-91a8ea80-6a26-11eb-8d07-77c548b28665.png">](https://chromewebstore.google.com/detail/amz-replay-importer/nejnfmfpdbddplebhcackllglmcddaib)
 
 The Chrome link also covers Edge, Brave, Opera, Vivaldi, and other Chromium browsers.
 
